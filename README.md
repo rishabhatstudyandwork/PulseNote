@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # PulseNote (Starter MERN)
 
 Soothing, production-friendly Tele‑Health starter with:
@@ -29,17 +28,8 @@ cp .env.example .env
 npm i
 npm run dev
 ```
-Login quickly with seeded doctor:
-- **Email:** asha@example.com
-- **Password:** doctor123
 
-Or register a new patient and book.
 
-## Next steps
-- Add diary (vitals) pages and charts
-- Role-based dashboards (doctor/admin)
-- PDF visit summary
-- Payments (Razorpay) for telehealth
 
 ## License
 MIT
