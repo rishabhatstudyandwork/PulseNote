@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # PulseNote (Starter MERN)
 
 Soothing, production-friendly Tele‑Health starter with:
@@ -42,3 +43,7 @@ Or register a new patient and book.
 
 ## License
 MIT
+=======
+# PulseNote
+PulseNote — Tele‑Health &amp; Personal Health Diary Book clinic slots, secure chat, upload prescriptions/reports, track vitals, and export a “visit summary” PDF. Roles: Patient / Doctor / Admin. (Great match for your healthcare internship theme.)
+>>>>>>> bce2a4ae9279ec2a6778a80e81b6dae7002a5de6
