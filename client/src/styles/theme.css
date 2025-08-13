@@ -1,0 +1,9 @@
+:root {
+  --cream:#F8F6F1;
+  --cloud:#EEF2F6;
+  --sage:#CFE1CF;
+  --teal:#6AA6A1;
+  --slate:#2F3A45;
+}
+
+body { background: var(--cream); color: var(--slate); }
