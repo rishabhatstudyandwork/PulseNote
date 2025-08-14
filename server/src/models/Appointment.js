@@ -1,12 +1,12 @@
 import mongoose from "mongoose";
 
 const appointmentSchema = new mongoose.Schema({
-  patient: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  doctor: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  date: Date,
-  status: { type: String, enum: ["Pending", "Confirmed", "Completed", "Cancelled"], default: "Pending" },
-  notes: String,
-  reports: [String]
-});
+  patientName: { type: String, required: true },
+  patientEmail: { type: String, required: true },
+  doctorId: { type: mongoose.Schema.Types.ObjectId, ref: "Doctor", required: true },
+  date: { type: Date, required: true },
+  reason: { type: String, default: "" },
+  status: { type: String, enum: ["pending","confirmed","cancelled"], default: "pending" },
+}, { timestamps: true });
 
-export default mongoose.model("Appointment", appointmentSchema);
+export default mongoose.models.Appointment || mongoose.model("Appointment", appointmentSchema);

@@ -1,68 +1,53 @@
 import React, { useEffect, useState } from "react";
+import api from "../utils/api";
 
 export default function Reports() {
-  const [reports, setReports] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [files, setFiles] = useState([]);
+  const [uploading, setUploading] = useState(false);
 
-  useEffect(() => {
-    // Later we will fetch reports from backend
-    // For now, using dummy data
-    const dummyReports = [
-      {
-        id: 1,
-        title: "Blood Test Report",
-        date: "2025-08-10",
-        type: "Lab Report",
-        fileUrl: "#"
-      },
-      {
-        id: 2,
-        title: "Prescription - Dr. Smith",
-        date: "2025-08-05",
-        type: "Prescription",
-        fileUrl: "#"
-      }
-    ];
-    setReports(dummyReports);
-    setLoading(false);
-  }, []);
+  const load = async () => {
+    try {
+      const res = await api.get("/api/reports"); // expect list
+      setFiles(res.data || []);
+    } catch {
+      setFiles([]);
+    }
+  };
 
-  if (loading) {
-    return <div className="p-4">Loading reports...</div>;
-  }
+  useEffect(() => { load(); }, []);
+
+  const onUpload = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const form = new FormData();
+    form.append("file", f);
+    setUploading(true);
+    try {
+      await api.post("/api/reports/upload", form, { headers: { "Content-Type": "multipart/form-data" } });
+      await load();
+    } finally {
+      setUploading(false);
+    }
+  };
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      <h1 className="text-2xl font-bold text-gray-800 mb-4">My Reports</h1>
-      {reports.length === 0 ? (
-        <p className="text-gray-500">No reports found.</p>
-      ) : (
-        <div className="grid gap-4">
-          {reports.map((report) => (
-            <div
-              key={report.id}
-              className="p-4 bg-white shadow rounded-md flex justify-between items-center"
-            >
-              <div>
-                <h2 className="text-lg font-semibold text-gray-700">
-                  {report.title}
-                </h2>
-                <p className="text-sm text-gray-500">
-                  {report.type} • {report.date}
-                </p>
-              </div>
-              <a
-                href={report.fileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-500 hover:underline"
-              >
-                View
-              </a>
-            </div>
-          ))}
-        </div>
-      )}
+    <div className="space-y-4">
+      <h2 className="text-xl font-bold">Prescriptions & Reports</h2>
+      <div className="bg-white rounded-xl p-4 shadow-sm">
+        <input type="file" onChange={onUpload} disabled={uploading} />
+      </div>
+      <div className="bg-white rounded-xl p-4 shadow-sm">
+        {files.length === 0 ? <div className="text-sm text-gray-500">No files uploaded.</div> : (
+          <ul className="space-y-2">
+            {files.map((f) => (
+              <li key={f._id} className="border rounded p-3 text-sm flex justify-between">
+                <span>{f.filename}</span>
+                <a className="underline" href={`${import.meta.env.VITE_API_URL}/api/reports/${f._id}`} target="_blank" rel="noreferrer">View</a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

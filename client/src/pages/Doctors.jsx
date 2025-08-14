@@ -1,36 +1,31 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { api } from '../api/http.js';
+import React, { useEffect, useState } from "react";
+import api from "../utils/api";
 
-export default function Doctors(){
-  const [items,setItems] = useState([]);
-  const [q,setQ] = useState('');
+export default function Doctors() {
+  const [list, setList] = useState([]);
 
-  useEffect(()=>{ api.doctors().then(setItems); },[]);
-
-  const search = async ()=>{
-    const res = await api.doctorSearch({ q });
-    setItems(res);
-  };
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await api.get("/api/doctors"); // [{_id,name,specialty}]
+        setList(res.data || []);
+      } catch {
+        setList([]);
+      }
+    })();
+  }, []);
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-2">
-        <input className="input flex-1" placeholder="Search specialty, area..." value={q} onChange={e=>setQ(e.target.value)} />
-        <button className="btn" onClick={search}>Search</button>
-      </div>
-      <div className="grid sm:grid-cols-2 gap-4">
-        {items.map(d=> (
-          <div key={d._id} className="card p-4">
-            <div className="font-semibold">{d.user?.name}</div>
-            <div className="text-slate/70 text-sm">{d.specialties?.join(', ')}</div>
-            <div className="text-slate/70 text-sm">{d.clinicAddress}</div>
-            <div className="mt-2 flex justify-between items-center">
-              <span className="text-slate">₹{d.fee}</span>
-              <Link className="btn-outline" to={`/book/${d._id}`}>Book</Link>
-            </div>
+      <h2 className="text-xl font-bold">Doctors</h2>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {list.map((d) => (
+          <div key={d._id} className="bg-white rounded-xl p-4 shadow-sm">
+            <div className="font-semibold">{d.name}</div>
+            <div className="text-sm text-gray-600">{d.specialty}</div>
           </div>
         ))}
+        {list.length === 0 && <div className="text-sm text-gray-500">No doctors found.</div>}
       </div>
     </div>
   );

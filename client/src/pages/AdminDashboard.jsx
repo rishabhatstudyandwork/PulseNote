@@ -1,46 +1,35 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import api from "../utils/api";
 
-const AdminDashboard = () => {
+export default function AdminDashboard() {
+  const [stats, setStats] = useState({ users: 0, doctors: 0, appointments: 0 });
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const [u, d, a] = await Promise.all([
+          api.get("/api/admin/users/count").catch(() => ({ data: { count: 0 } })),
+          api.get("/api/doctors/count").catch(() => ({ data: { count: 0 } })),
+          api.get("/api/appointments/count").catch(() => ({ data: { count: 0 } })),
+        ]);
+        setStats({ users: u.data.count || 0, doctors: d.data.count || 0, appointments: a.data.count || 0 });
+      } catch {
+        setStats({ users: 0, doctors: 0, appointments: 0 });
+      }
+    })();
+  }, []);
+
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      <h1 className="text-2xl font-bold text-gray-800 mb-4">
-        Admin Dashboard
-      </h1>
-      <p className="text-gray-600 mb-6">
-        Manage users, monitor appointments, and oversee system reports.
-      </p>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Manage Users */}
-        <Link
-          to="/manage-users"
-          className="p-4 bg-white rounded-lg shadow hover:shadow-lg transition"
-        >
-          <h2 className="text-lg font-semibold text-gray-800 mb-2">Manage Users</h2>
-          <p className="text-gray-500">Add, edit, or remove patients and doctors.</p>
-        </Link>
-
-        {/* Appointment Overview */}
-        <Link
-          to="/appointments-overview"
-          className="p-4 bg-white rounded-lg shadow hover:shadow-lg transition"
-        >
-          <h2 className="text-lg font-semibold text-gray-800 mb-2">Appointments Overview</h2>
-          <p className="text-gray-500">Track clinic activity and bookings.</p>
-        </Link>
-
-        {/* System Reports */}
-        <Link
-          to="/system-reports"
-          className="p-4 bg-white rounded-lg shadow hover:shadow-lg transition"
-        >
-          <h2 className="text-lg font-semibold text-gray-800 mb-2">System Reports</h2>
-          <p className="text-gray-500">View system logs and activity reports.</p>
-        </Link>
+    <div className="space-y-6">
+      <h2 className="text-xl font-bold">Admin Dashboard</h2>
+      <div className="grid sm:grid-cols-3 gap-4">
+        {Object.entries(stats).map(([k, v]) => (
+          <div key={k} className="bg-white rounded-xl p-6 shadow-sm">
+            <div className="text-sm text-gray-500 capitalize">{k}</div>
+            <div className="text-3xl font-bold mt-1">{v}</div>
+          </div>
+        ))}
       </div>
     </div>
   );
-};
-
-export default AdminDashboard;
+}

@@ -1,44 +1,36 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { useParams } from 'react-router-dom';
-import { io } from 'socket.io-client';
-import { api } from '../api/http.js';
-import useSession from '../api/session.js';
+import React, { useEffect, useState } from "react";
+import api from "../utils/api";
 
-export default function Chat(){
-  const { appointmentId } = useParams();
-  const { user } = useSession();
-  const [messages,setMessages] = useState([]);
-  const [text,setText] = useState('');
-  const socketRef = useRef(null);
+export default function Chat() {
+  const [threads, setThreads] = useState([]);
 
-  useEffect(()=>{
-    api.messages(null, appointmentId).then(setMessages);
-    const s = io(import.meta.env.VITE_API_URL, { transports:['websocket'] });
-    socketRef.current = s;
-    s.emit('join', appointmentId);
-    s.on('message:new', msg => setMessages(m=>[...m, msg]));
-    return ()=> s.disconnect();
-  },[appointmentId]);
-
-  const send = ()=>{
-    if(!text.trim()) return;
-    socketRef.current.emit('message:new', { appointmentId, senderId: user.id, body: text });
-    setText('');
-  };
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await api.get("/api/chat/threads"); // expect safe 200 []
+        setThreads(res.data || []);
+      } catch {
+        setThreads([]);
+      }
+    })();
+  }, []);
 
   return (
-    <div className="card p-4 max-w-2xl mx-auto">
-      <h2 className="text-lg font-semibold mb-2">Secure chat</h2>
-      <div className="h-80 overflow-y-auto bg-white/60 rounded p-3 space-y-2">
-        {messages.map(m=> (
-          <div key={m._id} className={"px-3 py-2 rounded " + (m.sender===user.id ? "bg-teal/20 ml-auto max-w-[70%]" : "bg-sage/30 max-w-[70%]")}>
-            <div className="text-sm">{m.body}</div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-3 flex gap-2">
-        <input className="input flex-1" placeholder="Type a message..." value={text} onChange={e=>setText(e.target.value)} />
-        <button className="btn" onClick={send}>Send</button>
+    <div className="space-y-4">
+      <h2 className="text-xl font-bold">Secure Chat</h2>
+      <div className="bg-white rounded-xl p-4 shadow-sm">
+        {threads.length === 0 ? (
+          <div className="text-sm text-gray-500">No conversations yet.</div>
+        ) : (
+          <ul className="space-y-2">
+            {threads.map((t) => (
+              <li key={t._id} className="border rounded p-3">
+                <div className="font-medium">{t.doctor?.name || "Doctor"}</div>
+                <div className="text-sm text-gray-600">{t.lastMessage || "…"}</div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

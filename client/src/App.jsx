@@ -1,32 +1,42 @@
+// src/App.jsx
 import React from "react";
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
-import Notes from "./pages/Notes";
-import Profile from "./pages/Profile";
+import BookAppointment from "./pages/BookAppointment";
+import Chat from "./pages/Chat";
+import UploadReports from "./pages/UploadReports";
+import TrackVitals from "./pages/TrackVitals";
+import VisitSummary from "./pages/VisitSummary";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import DashboardDoctor from "./pages/DashboardDoctor";
+import DashboardAdmin from "./pages/DashboardAdmin";
 
-export default function App() {
+function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-gray-100">
-        {/* Header */}
-        <header className="bg-blue-600 text-white p-4 flex justify-between">
-          <h1 className="text-lg font-bold">PulseNote</h1>
-          <nav className="space-x-4">
-            <Link to="/" className="hover:underline">Home</Link>
-            <Link to="/notes" className="hover:underline">Notes</Link>
-            <Link to="/profile" className="hover:underline">Profile</Link>
-          </nav>
-        </header>
-
-        {/* Main Routes */}
-        <main className="p-6">
+      <div className="min-h-screen flex flex-col bg-gray-50">
+        <Header />
+        <main className="flex-grow">
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/notes" element={<Notes />} />
-            <Route path="/profile" element={<Profile />} />
+            <Route path="/book" element={<BookAppointment />} />
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/upload" element={<UploadReports />} />
+            <Route path="/vitals" element={<TrackVitals />} />
+            <Route path="/summary" element={<VisitSummary />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/doctor-dashboard" element={<DashboardDoctor />} />
+            <Route path="/admin-dashboard" element={<DashboardAdmin />} />
           </Routes>
         </main>
+        <Footer />
       </div>
     </Router>
   );
 }
+
+export default App;
